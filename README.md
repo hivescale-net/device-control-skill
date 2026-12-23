@@ -1,0 +1,52 @@
+# device-control-skill
+
+HiveScale 设备操作技能（Agent Skill）：让 AI Agent（Claude Code 等支持技能包的编排器）
+通过 `hivescale` CLI 安全地操作 HiveScale 网络中的设备——网页浏览自动化（browser）、
+隔离沙箱命令行脚本（exec）、桌面键鼠控制（desktop）。所有动作记入审计链。
+
+## 安装
+
+### Claude Code（技能包）
+
+```bash
+git clone https://github.com/hivescale-net/device-control-skill.git
+mkdir -p ~/.claude/skills
+cp -r device-control-skill/hivescale-agent ~/.claude/skills/
+```
+
+（项目级安装则复制到 `<项目>/.claude/skills/`；其他支持 SKILL.md 约定的编排器同理。）
+
+### 前置
+
+- 管理员账号：agent 首次运行 `hivescale login` 时需要用户提供账号密码（AI 不得代填）。
+- 目标设备：已安装 HiveScale 客户端并开启「设置 → AI 操作」中需要的开关（客户端自动管理 CLI 与执行器，无需另装）。
+
+## 使用
+
+装好技能后对 agent 说「在设备 X 上打开 example.com 并搜索 hivescale」即可；agent 会按
+SKILL.md 的接入流程找到设备、开会话、下发并执行任务。多台设备各有一份设备客户端生成的
+接入提示词，各自建独立会话。
+
+## 目录结构
+
+```
+hivescale-agent/
+├── SKILL.md                        # 主技能：心智模型 / 接入 / 操作循环 / 边界
+├── references/
+│   ├── command-reference.md        # 生命周期与纯命令速查 + Action IR
+│   ├── errors-and-recovery.md      # 退出码、409 自愈、hitl 审批
+│   ├── capabilities.md             # 运行面能力矩阵 + System Prompt 片段
+└── examples/
+    └── browser-task.md             # 端到端示例
+```
+
+## 在线版本
+
+- 技能主文件：https://docs.hivescale.cn/skills/hivescale-agent/SKILL.md
+- 全量文档（LLM 优化纯文本）：https://www.hivescale.cn/llms-full.txt
+
+## 安全边界
+
+- 支付/转账/MFA/系统安全变更为执行器本地硬拒绝，任何模式不可用。
+- 破坏性命令（rm -rf /、mkfs、读 ~/.ssh 与 /etc/shadow 等）本地硬拒绝。
+- hitl 网络的 R2 动作需独立人类 Owner/Manager 审批；AI 不得持有其凭证。
