@@ -8,13 +8,15 @@ HiveScale 设备操作技能（Agent Skill）：让 AI Agent（Claude Code 等�
 
 ### Claude Code（技能包）
 
+仓库根目录即为标准 skill 目录（`SKILL.md` 直接位于根下），一条命令装到 Claude Code：
+
 ```bash
-git clone https://github.com/hivescale-net/device-control-skill.git
-mkdir -p ~/.claude/skills
-cp -r device-control-skill/hivescale-agent ~/.claude/skills/
+git clone https://github.com/hivescale-net/device-control-skill.git ~/.claude/skills/hivescale-agent
 ```
 
-（项目级安装则复制到 `<项目>/.claude/skills/`；其他支持 SKILL.md 约定的编排器同理。）
+- 项目级安装：把仓库内容放到 `<项目>/.claude/skills/hivescale-agent/`。
+- 其他支持 SKILL.md 约定的编排器同理（放到其 skills 目录下的 `hivescale-agent/` 文件夹）。
+- 不装 git 的用户也可直接下载仓库 ZIP 解压到上述目录。
 
 ### 前置
 
@@ -47,21 +49,22 @@ T=$(scripts/fleet.py ticket dev-b); hivescale agent session exec --ticket-file "
 ## 目录结构
 
 ```
-hivescale-agent/
-├── SKILL.md                        # 主技能：心智模型 / 接入 / 设备清单 / 操作循环 / 边界
-├── references/
-│   ├── command-reference.md        # 生命周期与纯命令速查 + Action IR
-│   ├── errors-and-recovery.md      # 退出码、409 自愈、hitl 审批
-│   ├── capabilities.md             # 运行面能力矩阵 + System Prompt 片段
+device-control-skill/            # = skills/hivescale-agent/ 目录
+├── SKILL.md                     # 主技能：心智模型 / 接入 / 设备清单 / 操作循环 / 边界
 ├── scripts/
-│   └── fleet.py                    # 设备清单（fleet）管理：add / list / show / ticket / remove
+│   └── fleet.py                 # 设备清单管理 CLI
+├── references/
+│   ├── command-reference.md     # 生命周期与纯命令速查 + Action IR
+│   ├── errors-and-recovery.md   # 退出码、409 自愈、hitl 审批
+│   └── capabilities.md          # 运行面能力矩阵 + System Prompt 片段
 └── examples/
-    └── browser-task.md             # 端到端示例
+    └── browser-task.md          # 端到端示例
 ```
 
 ## 在线版本
 
-- 技能主文件：https://docs.hivescale.cn/skills/hivescale-agent/SKILL.md
+- 技能主文件（原始 Markdown）：https://raw.githubusercontent.com/hivescale-net/device-control-skill/main/SKILL.md
+- 仓库地址：https://github.com/hivescale-net/device-control-skill
 - 全量文档（LLM 优化纯文本）：https://www.hivescale.cn/llms-full.txt
 
 ## 安全边界
