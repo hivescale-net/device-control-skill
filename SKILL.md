@@ -25,10 +25,37 @@ hivescale agent session create --agent <agt编号> --kind <browser|exec|desktop>
   --holder <你的名字如 claude-01> --save /tmp/hs-ticket-<设备名>.json
 hivescale agent session provision --ticket-file /tmp/hs-ticket-<设备名>.json
 hivescale agent session heartbeat --ticket-file /tmp/hs-ticket-<设备名>.json --watch --interval 3s --holder <你的名字> &
+# 6. 验证通过后（能 observe 到画面/命令有回显），把设备记入设备清单（见下节）
+scripts/fleet.py add --name <设备名> --net <netCode> --ags <agsCode> \
+  --ticket /tmp/hs-ticket-<设备名>.json --kinds <browser|exec|desktop> \
+  [--machine-id <机器ID>] [--hostname <主机名>]
 ```
 
 - 多台设备：每台设备一个独立会话、票据分文件保存；不要跨设备操作或 terminate 别的会话。
 - `--holder` 在同一会话生命周期内保持一致（heartbeat 续租会校验）。
+
+## 设备清单（多设备编队）
+
+多台设备由 `scripts/fleet.py` 统一记入清单文件 `~/.hive-agent/fleet.json`（可用环境变量
+`HIVE_FLEET_FILE` 覆盖路径）。schema：`{"version": 1, "devices": [{name, netCode,
+machineId?, hostname?, agsCode, ticket, kinds[], addedAt}]}`，一台设备一条记录。
+
+```bash
+scripts/fleet.py add --name dev-a --net jgy --ags ags_x --ticket /tmp/hs-ticket-dev-a.json --kinds browser,exec
+scripts/fleet.py list
+scripts/fleet.py show dev-a
+T=$(scripts/fleet.py ticket dev-a); hivescale agent session observe --ticket-file "$T" --json
+```
+
+语义规则：
+
+- **新设备增量加入**：每台新设备完整走一遍「接入一台设备」（新会话、新票据），验证通过后
+  `fleet.py add` 追加条目；已有设备不受影响。
+- **同名重复接入** = 更新该设备条目（保留原 `addedAt`），不产生重复记录。
+- **绝不删除/覆盖其他设备条目**：清单是多设备共享的，只读写自己负责的那一台；
+  需要清理时只 `fleet.py remove <自己的设备名>`。
+- **每台设备一个活跃会话**：各自 heartbeat 常驻运行，互不影响；不要复用别台的票据。
+- 操作已接入设备时，优先 `T=$(scripts/fleet.py ticket <名称>)` 取票据，避免手工翻文件找路径。
 
 ## 操作循环（观测 → 推理 → 执行 → 再观测）
 
