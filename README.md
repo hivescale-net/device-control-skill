@@ -6,11 +6,31 @@ HiveScale 设备操作技能（Agent Skill）：让 AI Agent（Claude Code 等�
 
 ## 安装
 
-技能源码托管在 GitHub，但**下载安装推荐走文档站**（`docs.hivescale.cn` 静态分发，国内网络更稳定，无需访问 GitHub）。
+### 一键脚本（推荐：默认优先 GitHub，失败自动回退文档站）
 
-### 方式一：从文档站下载（推荐）
+安装脚本托管在文档站（获取脚本本身不需要访问 GitHub），脚本内部会先用带超时限制的 `git clone --depth 1` 从 GitHub 源仓库拉取，若 GitHub 不可达、超时或本机没有 `git`，自动回退从文档站下载文件：
 
-下载完整技能目录（含 `SKILL.md`、`scripts/fleet.py`、`references/` 和 `examples/`）：
+```bash
+# 默认安装到 ~/.claude/skills/hivescale-agent
+curl -fsSL https://docs.hivescale.cn/skills/install.sh | bash -s -- --dir ~/.claude/skills hivescale-agent
+```
+
+常用参数：
+
+- `--dir ~/.codex/skills`（或 `--dir .claude/skills` 做项目级安装）：指定 skills **父目录**；也可用环境变量 `HIVESCALE_SKILLS_DIR` 指定。
+- `all`（或省略技能名）：同时安装 `hivescale-agent` 和 `hivescale-cli` 两个技能。
+- `--from-docs`：强制只从文档站下载（完全不碰 GitHub）。
+- `--from-github`：强制只从 GitHub 下载（失败不回退）。
+
+### 手动安装（二选一）
+
+方式 A：从 GitHub 克隆（能稳定访问 GitHub 时优先；仓库根目录即 `SKILL.md` 所在目录）：
+
+```bash
+git clone --depth 1 https://github.com/hivescale-net/device-control-skill.git ~/.claude/skills/hivescale-agent
+```
+
+方式 B：从文档站下载（GitHub 不可达时的备选）：
 
 ```bash
 SKILL_DIR="$HOME/.claude/skills/hivescale-agent"
@@ -25,17 +45,7 @@ done
 curl -fsSL "$BASE/examples/browser-task.md" -o "$SKILL_DIR/examples/browser-task.md"
 ```
 
-- 项目级安装：把上述 `SKILL_DIR` 改为 `<项目>/.claude/skills/hivescale-agent`。
-- 其他支持 `SKILL.md` 约定的编排器（如 Codex）：同理把下载目录放到其 skills 目录下（如 `~/.codex/skills/hivescale-agent`）。
-- 不支持本地 skill 目录的环境：直接让 Agent 阅读在线文件 https://docs.hivescale.cn/skills/hivescale-agent/SKILL.md 及其引用的参考文档。
-
-### 方式二：从 GitHub 克隆（备选）
-
-仅在能稳定访问 GitHub 的环境中使用（仓库根目录即为标准 skill 目录，`SKILL.md` 直接位于根下）：
-
-```bash
-git clone https://github.com/hivescale-net/device-control-skill.git ~/.claude/skills/hivescale-agent
-```
+- 不支持本地 skill 目录的环境：直接让 Agent 阅读在线文件 https://docs.hivescale.cn/skills/hivescale-agent/SKILL.md 及其引用的参考文档（或阅读 GitHub 上的同名文件）。
 
 ### 前置
 
