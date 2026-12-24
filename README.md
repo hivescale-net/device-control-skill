@@ -6,17 +6,36 @@ HiveScale 设备操作技能（Agent Skill）：让 AI Agent（Claude Code 等�
 
 ## 安装
 
-### Claude Code（技能包）
+技能源码托管在 GitHub，但**下载安装推荐走文档站**（`docs.hivescale.cn` 静态分发，国内网络更稳定，无需访问 GitHub）。
 
-仓库根目录即为标准 skill 目录（`SKILL.md` 直接位于根下），一条命令装到 Claude Code：
+### 方式一：从文档站下载（推荐）
+
+下载完整技能目录（含 `SKILL.md`、`scripts/fleet.py`、`references/` 和 `examples/`）：
+
+```bash
+SKILL_DIR="$HOME/.claude/skills/hivescale-agent"
+mkdir -p "$SKILL_DIR/scripts" "$SKILL_DIR/references" "$SKILL_DIR/examples"
+BASE="https://docs.hivescale.cn/skills/hivescale-agent"
+curl -fsSL "$BASE/SKILL.md" -o "$SKILL_DIR/SKILL.md"
+curl -fsSL "$BASE/scripts/fleet.py" -o "$SKILL_DIR/scripts/fleet.py"
+chmod +x "$SKILL_DIR/scripts/fleet.py"
+for f in command-reference errors-and-recovery capabilities; do
+  curl -fsSL "$BASE/references/$f.md" -o "$SKILL_DIR/references/$f.md"
+done
+curl -fsSL "$BASE/examples/browser-task.md" -o "$SKILL_DIR/examples/browser-task.md"
+```
+
+- 项目级安装：把上述 `SKILL_DIR` 改为 `<项目>/.claude/skills/hivescale-agent`。
+- 其他支持 `SKILL.md` 约定的编排器（如 Codex）：同理把下载目录放到其 skills 目录下（如 `~/.codex/skills/hivescale-agent`）。
+- 不支持本地 skill 目录的环境：直接让 Agent 阅读在线文件 https://docs.hivescale.cn/skills/hivescale-agent/SKILL.md 及其引用的参考文档。
+
+### 方式二：从 GitHub 克隆（备选）
+
+仅在能稳定访问 GitHub 的环境中使用（仓库根目录即为标准 skill 目录，`SKILL.md` 直接位于根下）：
 
 ```bash
 git clone https://github.com/hivescale-net/device-control-skill.git ~/.claude/skills/hivescale-agent
 ```
-
-- 项目级安装：把仓库内容放到 `<项目>/.claude/skills/hivescale-agent/`。
-- 其他支持 SKILL.md 约定的编排器同理（放到其 skills 目录下的 `hivescale-agent/` 文件夹）。
-- 不装 git 的用户也可直接下载仓库 ZIP 解压到上述目录。
 
 ### 前置
 
@@ -49,7 +68,7 @@ T=$(scripts/fleet.py ticket dev-b); hivescale agent session exec --ticket-file "
 ## 目录结构
 
 ```
-device-control-skill/            # = skills/hivescale-agent/ 目录
+hivescale-agent/                 # = 仓库根目录 = 安装后的技能目录
 ├── SKILL.md                     # 主技能：心智模型 / 接入 / 设备清单 / 操作循环 / 边界
 ├── scripts/
 │   └── fleet.py                 # 设备清单管理 CLI
@@ -61,10 +80,10 @@ device-control-skill/            # = skills/hivescale-agent/ 目录
     └── browser-task.md          # 端到端示例
 ```
 
-## 在线版本
+## 在线版本与源码
 
-- 技能主文件（原始 Markdown）：https://raw.githubusercontent.com/hivescale-net/device-control-skill/main/SKILL.md
-- 仓库地址：https://github.com/hivescale-net/device-control-skill
+- 技能主文件（文档站分发，推荐）：https://docs.hivescale.cn/skills/hivescale-agent/SKILL.md
+- 源码仓库（GitHub）：https://github.com/hivescale-net/device-control-skill
 - 全量文档（LLM 优化纯文本）：https://www.hivescale.cn/llms-full.txt
 
 ## 安全边界
