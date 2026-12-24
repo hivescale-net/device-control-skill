@@ -94,7 +94,7 @@ hivescale-agent/                 # = 仓库根目录 = 安装后的技能目录
 
 - 技能主文件（文档站分发，推荐）：https://docs.hivescale.cn/skills/hivescale-agent/SKILL.md
 - 源码仓库（GitHub）：https://github.com/hivescale-net/device-control-skill
-- 全量文档（LLM 优化纯文本）：https://www.hivescale.cn/llms-full.txt
+- 全量文档（LLM 优化纯文本）：https://docs.hivescale.cn/llms-full.txt
 
 ## 安全边界
 

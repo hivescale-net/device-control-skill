@@ -79,7 +79,7 @@ hivescale agent session terminate --ticket-file /tmp/t.json --yes
 - [错误码与自愈流程](references/errors-and-recovery.md)
 - [运行面能力矩阵](references/capabilities.md)（含可嵌入的 System Prompt 片段）
 - [示例：浏览器任务端到端](examples/browser-task.md)
-- 全量文档：https://www.hivescale.cn/llms-full.txt
+- 全量文档：https://docs.hivescale.cn/llms-full.txt
 
 ## 边界
 
